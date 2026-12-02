@@ -57,7 +57,9 @@ All tiers get rounded corners (`cornerRadius: 10`) and a small gap
 between tiles, filled with the user's configured split-divider color.
 Scaled tiles show a small floating title badge (top-leading) since
 Ghostty normally only shows a pane's title in the window titlebar while
-it's focused.
+it's focused. The badge (and pill) shows a colored dot plus the pane's
+title; both can be overridden per split with the session CLI's tag text
+and tag color (see [`SESSION_CLI.md`](SESSION_CLI.md)).
 
 ## Interaction
 

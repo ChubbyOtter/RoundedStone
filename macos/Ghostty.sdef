@@ -95,6 +95,12 @@
       <property name="name override" code="GTno" type="text" access="rw" description="An override for the terminal title. Set to an empty string to clear.">
         <cocoa key="titleOverride"/>
       </property>
+      <property name="tag text" code="RStt" type="text" access="rw" description="RoundedStone session tag shown in adaptive layout tile labels instead of the title. Set to an empty string to clear.">
+        <cocoa key="tagText"/>
+      </property>
+      <property name="tag color" code="RStc" type="text" access="rw" description="RoundedStone session tag color: red, orange, yellow, green, mint, teal, cyan, blue, indigo, purple, pink, or #RRGGBB. Empty when the default color is in use; set to an empty string or &quot;default&quot; to clear.">
+        <cocoa key="tagColor"/>
+      </property>
       <property name="working directory" code="Gwdr" type="text" access="r" description="Current working directory for the terminal process."/>
       <property name="pid" code="Gpid" type="integer" access="r" description="PID of the foreground process in this terminal."/>
       <property name="tty" code="Gtty" type="text" access="r" description="TTY device path for this terminal (e.g. /dev/ttys016)."/>

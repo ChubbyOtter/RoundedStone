@@ -153,29 +153,18 @@ private struct AdaptiveLayoutTile: View {
 }
 
 /// Title label for unfocused tiles (`.scaled` header and `.pill` content):
-/// a small colored dot identifying the tab, followed by its title.
+/// a small colored dot identifying the split, followed by its session tag
+/// text (or its title when no tag is set). Tag text and color are set by
+/// the `+session` CLI; see `SessionTag.swift`.
 private struct AdaptiveLayoutTileLabel: View {
-    let surfaceView: Ghostty.SurfaceView
-
-    /// Distinct, theme-adaptive system colors for the dots.
-    private static let palette: [Color] = [
-        .red, .orange, .yellow, .green, .mint, .teal, .cyan, .blue, .indigo, .purple, .pink,
-    ]
-
-    /// Derived from the surface's UUID bytes (not `hashValue`, which is
-    /// seeded per process) so a tab keeps the same color as focus moves
-    /// around and the layout re-renders.
-    static func color(for id: UUID) -> Color {
-        let sum = withUnsafeBytes(of: id.uuid) { $0.reduce(0) { $0 &+ Int($1) } }
-        return palette[sum % palette.count]
-    }
+    @ObservedObject var surfaceView: Ghostty.SurfaceView
 
     var body: some View {
         HStack(spacing: 6) {
             Circle()
-                .fill(Self.color(for: surfaceView.id))
+                .fill((surfaceView.tagColor ?? SessionTagColor.defaultColor(for: surfaceView.id)).color)
                 .frame(width: 8, height: 8)
-            Text(surfaceView.title.isEmpty ? "Terminal" : surfaceView.title)
+            Text(surfaceView.tagText ?? (surfaceView.title.isEmpty ? "Terminal" : surfaceView.title))
                 .font(.callout)
                 .lineLimit(1)
                 .truncationMode(.tail)

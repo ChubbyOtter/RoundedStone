@@ -19,6 +19,16 @@ extension Ghostty {
             }
         }
 
+        /// RoundedStone session tag text shown in adaptive layout tile labels
+        /// instead of the title. Set via the `+session` CLI (AppleScript
+        /// `tag text`). Unlike `titleOverride`, it doesn't touch the window
+        /// title and isn't replaced when the shell sets a title.
+        @Published var tagText: String?
+
+        /// RoundedStone session tag color for the tile label dot. When nil,
+        /// a stable color derived from the surface ID is used.
+        @Published var tagColor: SessionTagColor?
+
         // The progress report (if any)
         override var progressReport: Action.ProgressReport? {
             didSet {
@@ -384,7 +394,21 @@ extension Ghostty {
             ) { [weak self] event in self?.localEventHandler(event) }
 
             // Setup our surface. This will also initialize all the terminal IO.
-            let surface_cfg = baseConfig ?? SurfaceConfiguration()
+            var surface_cfg = baseConfig ?? SurfaceConfiguration()
+
+            // RoundedStone session CLI (`ghostty +session`): tell processes
+            // in this split which session (split) they belong to, how to
+            // invoke the CLI, and which app instance to talk to. Set after
+            // taking `baseConfig` so an inherited config can never carry a
+            // parent split's ID into a new split. The ID is this view's
+            // UUID, which is also the AppleScript `terminal` id.
+            surface_cfg.environmentVariables["ROUNDEDSTONE_SESSION_ID"] = self.id.uuidString
+            if let executablePath = Bundle.main.executablePath {
+                surface_cfg.environmentVariables["ROUNDEDSTONE_CLI"] = executablePath
+            }
+            if let bundleID = Bundle.main.bundleIdentifier {
+                surface_cfg.environmentVariables["ROUNDEDSTONE_BUNDLE_ID"] = bundleID
+            }
             let surface = surface_cfg.withCValue(view: self) { surface_cfg_c in
                 ghostty_surface_new(app, &surface_cfg_c)
             }

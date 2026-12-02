@@ -11,6 +11,8 @@ import AppKit
 /// - `property id` -> `@objc(id)` getter below.
 /// - `property name` -> `@objc(title)` getter below.
 /// - `property name override` -> `@objc(titleOverride)` getter/setter below.
+/// - `property tag text` -> `@objc(tagText)` getter/setter below (RoundedStone).
+/// - `property tag color` -> `@objc(tagColor)` getter/setter below (RoundedStone).
 /// - `property working directory` -> `@objc(workingDirectory)` getter below.
 /// - `property pid` -> `@objc(pid)` getter below.
 /// - `property tty` -> `@objc(tty)` getter below.
@@ -59,6 +61,54 @@ final class ScriptTerminal: NSObject {
         set {
             guard NSApp.isAppleScriptEnabled else { return }
             surfaceView?.titleOverride = newValue.isEmpty ? nil : newValue
+        }
+    }
+
+    /// Exposed as the AppleScript `tag text` property (RoundedStone).
+    ///
+    /// The session tag shown in adaptive layout tile labels in place of the
+    /// title. Control characters are collapsed to spaces; setting an empty
+    /// string clears the tag.
+    @objc(tagText)
+    var tagText: String {
+        get {
+            guard NSApp.isAppleScriptEnabled else { return "" }
+            return surfaceView?.tagText ?? ""
+        }
+        set {
+            guard NSApp.isAppleScriptEnabled else { return }
+            surfaceView?.tagText = SessionTag.sanitize(newValue)
+        }
+    }
+
+    /// Exposed as the AppleScript `tag color` property (RoundedStone).
+    ///
+    /// Reads back the explicitly set color (palette name or `#RRGGBB`), or an
+    /// empty string when the default derived color is in use. Setting an
+    /// empty string (or `default`) clears it; anything unparseable is
+    /// reported as a script error so the CLI exits non-zero.
+    @objc(tagColor)
+    var tagColor: String {
+        get {
+            guard NSApp.isAppleScriptEnabled else { return "" }
+            return surfaceView?.tagColor?.stringValue ?? ""
+        }
+        set {
+            guard NSApp.isAppleScriptEnabled else { return }
+            let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty || trimmed.lowercased() == "default" {
+                surfaceView?.tagColor = nil
+                return
+            }
+            guard let color = SessionTagColor(parsing: trimmed) else {
+                let command = NSScriptCommand.current()
+                command?.scriptErrorNumber = errAECoercionFail
+                command?.scriptErrorString = "Invalid tag color \"\(newValue)\". Use one of "
+                    + SessionTagColor.Name.allCases.map(\.rawValue).joined(separator: ", ")
+                    + ", a hex color like #FF8800, or \"default\"."
+                return
+            }
+            surfaceView?.tagColor = color
         }
     }
 

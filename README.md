@@ -9,6 +9,8 @@
     <br />
     <a href="ADAPTIVE_LAYOUT.md">Adaptive Layout</a>
     ·
+    <a href="SESSION_CLI.md">Session CLI</a>
+    ·
     <a href="https://github.com/ghostty-org/ghostty">Upstream Ghostty</a>
   </p>
 </p>
@@ -28,6 +30,11 @@ condense to smaller tiles, and the layout re-flows as focus moves between
 panes. Manual split/drag/zoom behavior is unchanged when adaptive mode is
 off, and it's on by default here. See [`ADAPTIVE_LAYOUT.md`](ADAPTIVE_LAYOUT.md)
 for how it works, the config option, and known limitations.
+
+Each split also gets a **session ID** and a small CLI
+(`"$ROUNDEDSTONE_CLI" +session …`) so an agent running in a split can find
+out which split it's in and set that split's tag text and color. See
+[`SESSION_CLI.md`](SESSION_CLI.md).
 
 The app builds and runs as `RoundedStone.app` (bundle id
 `com.roundedstone.terminal`) so it can coexist with an unmodified Ghostty
